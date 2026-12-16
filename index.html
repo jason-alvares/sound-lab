@@ -7,12 +7,54 @@
   <style>
     body   { background: #111; color: #eee; font-family: sans-serif; text-align: center; }
     canvas { background: #000; border: 2px solid #444; max-width: 100%; }
+
+    .control { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 20px 0 10px; }
+
+    .readout { display: flex; align-items: baseline; gap: 6px; background: #0a0a0a;
+               border: 2px solid #2a2a2a; border-radius: 14px; padding: 8px 18px;
+               transition: border-color .2s, box-shadow .2s; }
+    .readout:focus-within { border-color: lime; box-shadow: 0 0 18px rgba(0, 255, 0, .35); }
+    .readout input { width: 7ch; background: none; border: none; outline: none; color: lime;
+                     font: 700 2.4rem/1 monospace; text-align: right; -moz-appearance: textfield; }
+    .readout input::-webkit-outer-spin-button,
+    .readout input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .unit { color: #777; font: 1.2rem monospace; }
+
+    .step, .chip { background: #1b1b1b; color: #ddd; border: 1px solid #333; border-radius: 10px;
+                   padding: 8px 12px; cursor: pointer; font: inherit; transition: transform .1s; }
+    .step:hover, .chip:hover { border-color: lime; color: lime; }
+    .step:active, .chip:active { transform: scale(.94); }
+
+    input[type=range] { width: min(600px, 90%); accent-color: lime; }
+    .presets { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
   </style>
 </head>
 <body>
   <h1>Sound Lab</h1>
   <canvas id="wave" width="800" height="300"></canvas>
-  <p>Frequency: <input id="freq" type="range" min="100" max="2000" value="440"> <span id="label"></span></p>
+
+  <div class="control">
+    <button class="step" data-step="-10">−10</button>
+    <button class="step" data-step="-1">−1</button>
+    <div class="readout">
+      <input id="freqNum" type="number" min="20" max="2000" step="any" value="440" inputmode="decimal">
+      <span class="unit">Hz</span>
+    </div>
+    <button class="step" data-step="1">+1</button>
+    <button class="step" data-step="10">+10</button>
+  </div>
+
+  <input id="freq" type="range" min="20" max="2000" step="1" value="440">
+
+  <div class="presets">
+    <button class="chip" data-f="110">A2 · 110</button>
+    <button class="chip" data-f="261.63">C4 · 261.63</button>
+    <button class="chip" data-f="440">A4 · 440</button>
+    <button class="chip" data-f="1000">1000</button>
+    <button class="chip" data-f="2000">2000</button>
+  </div>
+
+  <p id="label"></p>
   <script src="app.js"></script>
 </body>
 </html>
