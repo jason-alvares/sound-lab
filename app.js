@@ -33,24 +33,36 @@ function drawWave(samples) {
 
 // The ONE place that changes the frequency. Every control calls this.
 function setFrequency(value) {
-  if (value === "" || Number.isNaN(Number(value))) return;   // ignore empty or junk input
+  if (value === "" || Number.isNaN(Number(value))) return;
 
   let f = Number(value);
-  f = Math.min(MAX_F, Math.max(MIN_F, f));                   // clamp into the allowed range
-  f = Math.round(f * 100) / 100;                             // avoid 262.63000000000005
+  f = Math.min(MAX_F, Math.max(MIN_F, f));
+  f = Math.round(f * 100) / 100;
 
   currentF = f;
   slider.value = f;
-  if (document.activeElement !== numBox) numBox.value = f;   // don't fight the person typing
+  if (document.activeElement !== numBox) numBox.value = f;
 
+  // ---- NEW: run your DFT and find the loudest bin ----
   const cycles = (f * N) / SAMPLE_RATE;
-  label.textContent = `${f} Hz → ${cycles.toFixed(1)} cycles in ${N} samples`;
-  drawWave(makeSine(f, N));
+  const samples = makeSine(f, N);
+  const spectrum = dft(samples);
+
+  let peak = 0;
+  for (let k = 1; k < spectrum.length; k++) {
+    if (spectrum[k] > spectrum[peak]) peak = k;
+  }
+  const peakHz = peak * SAMPLE_RATE / N;
+
+  label.textContent =
+    `${f} Hz → ${cycles.toFixed(1)} cycles · peak at bin ${peak} (${peakHz.toFixed(1)} Hz), strength ${spectrum[peak].toFixed(0)}`;
+  drawWave(samples);
+  // ---- end of NEW ----
 }
 
 slider.addEventListener("input", () => setFrequency(slider.value));
-numBox.addEventListener("input", () => setFrequency(numBox.value));      // live while typing
-numBox.addEventListener("change", () => { numBox.value = currentF; });   // tidy up on Enter / click away
+numBox.addEventListener("input", () => setFrequency(numBox.value));
+numBox.addEventListener("change", () => { numBox.value = currentF; });
 numBox.addEventListener("keydown", (e) => { if (e.key === "Enter") numBox.blur(); });
 
 document.querySelectorAll(".step").forEach((btn) => {
