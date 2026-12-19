@@ -5,6 +5,8 @@ const MAX_F = 2000;
 
 const canvas = document.getElementById("wave");
 const ctx = canvas.getContext("2d");
+const specCanvas = document.getElementById("spec");      // NEW: the second canvas
+const specCtx = specCanvas.getContext("2d");             // NEW
 const slider = document.getElementById("freq");
 const numBox = document.getElementById("freqNum");
 const label = document.getElementById("label");
@@ -31,7 +33,6 @@ function drawWave(samples) {
   ctx.stroke();
 }
 
-// The ONE place that changes the frequency. Every control calls this.
 function setFrequency(value) {
   if (value === "" || Number.isNaN(Number(value))) return;
 
@@ -43,21 +44,16 @@ function setFrequency(value) {
   slider.value = f;
   if (document.activeElement !== numBox) numBox.value = f;
 
-  // ---- NEW: run your DFT and find the loudest bin ----
   const cycles = (f * N) / SAMPLE_RATE;
   const samples = makeSine(f, N);
-  const spectrum = dft(samples);
-
-  let peak = 0;
-  for (let k = 1; k < spectrum.length; k++) {
-    if (spectrum[k] > spectrum[peak]) peak = k;
-  }
+  const spectrum = dft(samples);          // your DFT
+  const peak = findPeak(spectrum);        // NEW: your findPeak
   const peakHz = peak * SAMPLE_RATE / N;
 
   label.textContent =
     `${f} Hz → ${cycles.toFixed(1)} cycles · peak at bin ${peak} (${peakHz.toFixed(1)} Hz), strength ${spectrum[peak].toFixed(0)}`;
   drawWave(samples);
-  // ---- end of NEW ----
+  drawSpectrum(spectrum);                 // NEW: your drawSpectrum
 }
 
 slider.addEventListener("input", () => setFrequency(slider.value));
