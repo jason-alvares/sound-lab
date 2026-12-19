@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 cat > dft.js << 'EOF'
 function dft(samples) {
   const N = samples.length;
@@ -18,3 +19,4 @@ function dft(samples) {
   return strengths;
 }
 EOF
+
