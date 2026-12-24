@@ -2,7 +2,7 @@ const SAMPLE_RATE = 44100;
 const N = 1024;
 const MIN_F = 20;
 const MAX_F = 2000;
-
+const SHOW_BINS = 64; //how many bins to draw: 64 x 43.07 = 2756 hertz
 const canvas = document.getElementById("wave");
 const ctx = canvas.getContext("2d");
 const specCanvas = document.getElementById("spec");      // NEW: the second canvas
