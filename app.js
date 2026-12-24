@@ -53,7 +53,7 @@ function setFrequency(value) {
   label.textContent =
     `${f} Hz → ${cycles.toFixed(1)} cycles · peak at bin ${peak} (${peakHz.toFixed(1)} Hz), strength ${spectrum[peak].toFixed(0)}`;
   drawWave(samples);
-  drawSpectrum(spectrum);                 // NEW: your drawSpectrum
+  drawSpectrum(spectrum, peak);                 
 }
 
 slider.addEventListener("input", () => setFrequency(slider.value));
